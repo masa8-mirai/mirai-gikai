@@ -163,11 +163,11 @@ describe("buildBillsRssFeed の審議状況の変化", () => {
 
     expect(itemsOf(xml)).toEqual([
       "<item>" +
-        "<title>【成立】わかりやすいタイトル</title>" +
+        "<title>【議決済み】わかりやすいタイトル</title>" +
         "<link>https://gikai.example.com/bills/bill-1</link>" +
         '<guid isPermaLink="false">https://gikai.example.com/bills/bill-1#status-change-change-1</guid>' +
         "<pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>" +
-        "<description>審議状況が「成立」になりました。\n\n要約です</description>" +
+        "<description>審議状況が「議決済み」になりました。\n\n要約です</description>" +
         "<category>議決済み</category>" +
         "</item>",
       "<item>" +

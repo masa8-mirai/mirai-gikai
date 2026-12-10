@@ -25,7 +25,7 @@ describe("toBillStatusGroup", () => {
     expect(toBillStatusGroup("preparing")).toBe("waiting");
   });
 
-  it("成立と否決はそのまま", () => {
+  it("議決済みと否決はそのまま", () => {
     expect(toBillStatusGroup("enacted")).toBe("enacted");
     expect(toBillStatusGroup("rejected")).toBe("rejected");
   });
