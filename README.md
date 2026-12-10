@@ -1,3 +1,15 @@
+# みらい議会＠仙台市（フォーク版）
+
+> **フォーク版について（AGPL-3.0 第5条に基づく変更の明示）**
+>
+> このリポジトリは、本家「みらい議会」（https://github.com/team-mirai/mirai-gikai ）をフォークし、仙台市議会向けに改変したものです。改変日: 2026-12-05
+>
+> 主な変更点: サービス名称を「みらい議会＠仙台市」に変更、ロゴ・ヒーロー画像・OGP画像・カラーテーマの差し替え、シードデータを仙台市議会 令和8年第3回定例会の実データに置き換え。
+>
+> これは政党チームみらいが運営しているものではありません。本家サービスは https://gikai.team-mir.ai/ です。
+
+---
+
 # みらい議会
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/team-mirai-volunteer/mirai-gikai)

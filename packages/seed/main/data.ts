@@ -18,149 +18,156 @@ type InterviewMessageInsert =
 type InterviewReportInsert =
   Database["public"]["Tables"]["interview_report"]["Insert"];
 
-// 国会会期データ
+// 仙台市議会 会期データ
+// 出典: 仙台市議会公式サイト (https://gikai.city.sendai.jp/)
 export const dietSessions: DietSessionInsert[] = [
   {
-    name: "第219回国会（臨時会）",
-    slug: "219-rinji",
+    name: "令和8年第3回定例会（仙台市議会）",
+    slug: "sendai-r8-3",
     shugiin_url:
-      "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm",
-    start_date: "2025-10-21",
-    end_date: "2025-12-17",
-  },
-  {
-    name: "第218回国会（臨時会）",
-    slug: "218-rinji",
-    shugiin_url:
-      "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/menu.htm",
-    start_date: "2025-08-01",
-    end_date: "2025-08-05",
+      "https://gikai.city.sendai.jp/result/result/confe_2026/gian_r8_3.html",
+    start_date: "2026-09-04",
+    end_date: "2026-10-08",
+    is_active: true,
   },
 ];
 
 // タグデータ
 export const tags: TagInsert[] = [
   {
-    label: "エネルギー・環境",
-    description: "エネルギー政策、環境保護、気候変動対策に関する法案",
+    label: "決算・財政",
+    description: "決算の認定、予算、税制など市の財政に関する議案",
     featured_priority: 1,
   },
   {
     label: "子育て・教育",
-    description: "子育て支援、教育政策、若者支援に関する法案",
+    description: "子育て支援、学校・教育施設に関する議案",
     featured_priority: 2,
   },
   {
-    label: "選挙・政治改革",
-    description: "選挙制度、政治改革、民主主義の強化に関する法案",
+    label: "健康・福祉",
+    description: "医療、福祉、障がい者支援に関する議案",
     featured_priority: 3,
   },
+  {
+    label: "まちづくり・交通",
+    description: "都市計画、道路、公共交通、景観に関する議案",
+    featured_priority: 4,
+  },
+  {
+    label: "防災・環境",
+    description: "防災、消防、環境、廃棄物に関する議案",
+    featured_priority: 5,
+  },
 ];
 
-export const bills: BillInsert[] = [
+// 仙台市議会 令和8年第3回定例会の議案メタデータ
+// 件名・審議結果は仙台市議会公式サイト「会議結果」および「議案付託表」に基づく
+export interface SendaiBillMeta {
+  /** 議案番号ラベル（例: 第91号、意見書第10号） */
+  numberLabel: string;
+  /** 件名 */
+  name: string;
+  /** 審議結果（可決・認定・同意・否決など） */
+  result: string;
+  /** 結果の補足（会派別賛否など） */
+  resultNote: string;
+  /** 提出者区分（市長提出は cabinet、議員提出は member に対応付け） */
+  proposalType: "cabinet" | "member";
+  /** 関連タグのラベル */
+  tagLabels: string[];
+}
+
+export const sendaiBillMeta: SendaiBillMeta[] = [
+  { numberLabel: "第91号", name: "令和7年度仙台市一般会計・特別会計歳入歳出決算認定に関する件", result: "認定", resultNote: "一般会計分は賛否が分かれ、日本共産党仙台市議団・日本維新の会・心豊かな社会をつくる会・持続可能な地域をつくる会が反対", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第92号", name: "令和7年度仙台市下水道事業会計利益処分及び決算認定に関する件", result: "認定", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第93号", name: "令和7年度仙台市自動車運送事業会計決算認定に関する件", result: "認定", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第94号", name: "令和7年度仙台市高速鉄道事業会計決算認定に関する件", result: "認定", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第95号", name: "令和7年度仙台市水道事業会計利益処分及び決算認定に関する件", result: "認定", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第96号", name: "令和7年度仙台市ガス事業会計利益処分及び決算認定に関する件", result: "認定", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第97号", name: "令和7年度仙台市病院事業会計決算認定に関する件", result: "認定", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政", "健康・福祉"] },
+  { numberLabel: "第98号", name: "令和8年度仙台市一般会計補正予算（第3号）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第99号", name: "令和8年度仙台市自動車運送事業会計補正予算（第1号）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第100号", name: "令和8年度仙台市水道事業会計補正予算（第1号）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第101号", name: "仙台国際探究ラボ条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第102号", name: "仙台市市税条例の一部を改正する条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: [] },
+  { numberLabel: "第103号", name: "仙台市個人番号の利用に関する条例の一部を改正する条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: [] },
+  { numberLabel: "第104号", name: "仙台市精神障害者社会復帰施設条例の一部を改正する条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["健康・福祉"] },
+  { numberLabel: "第105号", name: "仙台市廃棄物の減量及び適正処理等に関する条例の一部を改正する条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["防災・環境"] },
+  { numberLabel: "第106号", name: "仙台市損失補償契約に係る回収納付金を受け取る権利の放棄に関する条例の一部を改正する条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: [] },
+  { numberLabel: "第107号", name: "杜の都の風土を育む景観条例の一部を改正する条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第108号", name: "仙台市特別用途地区建築条例の一部を改正する条例", result: "可決", resultNote: "日本維新の会が反対、他の会派は賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第109号", name: "仙台市消防関係手数料条例の一部を改正する条例", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["防災・環境"] },
+  { numberLabel: "第110号", name: "工事請負契約の締結に関する件（仙台市七北田保育所・仙台市教育支援センター複合化増改築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第111号", name: "工事請負契約の締結に関する件（令和8年度仙台スタジアム大規模改修電気設備工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第112号", name: "工事請負契約の締結に関する件（（市）高畑定義線（高畑工区）桟道橋設置工事（その13））", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第113号", name: "工事請負契約の締結に関する件（仙台市立八幡小学校校舎等増改築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第114号", name: "工事請負契約の締結に関する件（仙台市立八幡小学校校舎等増改築機械設備工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第115号", name: "工事請負契約の締結に関する件（仙台市立長町小学校校舎等改築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第116号", name: "工事請負契約の締結に関する件（仙台市立長町小学校校舎等改築電気設備工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第117号", name: "工事請負契約の締結に関する件（仙台市立福室小学校校舎等増改築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第118号", name: "工事請負契約の締結に関する件（仙台市立福室小学校屋内運動場増改築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第119号", name: "工事請負契約の締結に関する件（仙台市立北仙台小学校校舎等増改築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第120号", name: "工事請負契約の締結に関する件（仙台市立八木山南小学校校舎及び屋内運動場長寿命化改修工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第121号", name: "工事請負契約の締結に関する件（仙台市立中野中学校校舎等長寿命化改修工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["子育て・教育"] },
+  { numberLabel: "第122号", name: "工事請負契約の締結に関する件の一部変更に関する件（（仮称）生出地域複合化公共施設新築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第123号", name: "工事委託契約の締結に関する件（東北貨物線宮城野・東仙台間銀杏架道橋改築工事）", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第124号", name: "財産の取得に関する件", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["決算・財政"] },
+  { numberLabel: "第125号", name: "町の区域を新たに画する件", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第126号", name: "町の区域の変更に関する件", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第127号", name: "市道路線の認定及び廃止に関する件", result: "可決", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "第128号", name: "教育委員会の委員の任命に関する件", result: "同意", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: [] },
+  { numberLabel: "第129号", name: "人事委員会の委員の選任に関する件", result: "同意", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: [] },
+  { numberLabel: "第130号", name: "固定資産評価審査委員会の委員の選任に関する件", result: "同意", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: [] },
+  { numberLabel: "第131号", name: "人権擁護委員候補者の推薦に関する件", result: "異議ないものと決定", resultNote: "全会派賛成", proposalType: "cabinet", tagLabels: ["健康・福祉"] },
+  { numberLabel: "意見書第10号", name: "意見書第10号 持続可能な地域公共交通の維持・確保に向けた支援の強化を求める件", result: "可決", resultNote: "全会派賛成", proposalType: "member", tagLabels: ["まちづくり・交通"] },
+  { numberLabel: "意見書第11号", name: "意見書第11号 災害時における避難所環境の改善に向けた支援強化を求める件", result: "可決", resultNote: "全会派賛成", proposalType: "member", tagLabels: ["防災・環境"] },
+  { numberLabel: "意見書第12号", name: "意見書第12号 非核三原則の堅持と「核兵器のない世界」の実現に向けた取組の推進を求める件", result: "可決", resultNote: "賛否が分かれた", proposalType: "member", tagLabels: [] },
+  { numberLabel: "意見書第13号", name: "意見書第13号 我が国の安全保障の確保と「核兵器のない世界」に向けた現実的な取組を求める件", result: "否決", resultNote: "賛否が分かれた", proposalType: "member", tagLabels: [] },
+  { numberLabel: "決議第2号", name: "決議第2号 米海兵隊員が強盗殺人容疑で逮捕された事件に対する抗議と再発防止を求める件", result: "可決", resultNote: "全会派賛成", proposalType: "member", tagLabels: [] },
+  { numberLabel: "決議第3号", name: "決議第3号 「みやぎ企業立地奨励金」の見直しについての協議を求める件", result: "可決", resultNote: "せんだい自民・参政の会は反対5人・退席1人、他の会派は賛成", proposalType: "member", tagLabels: [] },
   {
-    name: "ガソリン税暫定税率廃止法案",
-    originating_house: "HR",
-    status: "in_originating_house",
-    status_note: "衆議院で審議中",
-    submitted_date: "2025-08-01T09:00:00+09:00",
-    publish_status: "published",
-    is_featured: true,
-    thumbnail_url: "https://placehold.co/600x400.png",
-  },
-  {
-    name: "こども家庭庁予算大幅増額法案",
-    originating_house: "HC",
-    status: "enacted",
-    status_note: "両院で可決、成立",
-    submitted_date: "2025-01-20T10:00:00+09:00",
-    publish_status: "published",
-    is_featured: true,
-    thumbnail_url: "https://placehold.co/600x400.png",
-  },
-  {
-    name: "18歳選挙権完全実施法案",
-    originating_house: "HR",
-    status: "rejected",
-    status_note: "衆議院で否決",
-    submitted_date: "2025-02-01T09:00:00+09:00",
-    publish_status: "published",
-    is_featured: false,
-    thumbnail_url: "https://placehold.co/600x400.png",
-  },
-  {
-    name: "学校給食無償化促進法案",
-    originating_house: "HC",
-    status: "enacted",
-    status_note: "両院で可決、4月から実施",
-    submitted_date: "2025-01-10T09:00:00+09:00",
-    publish_status: "published",
-    is_featured: false,
-    thumbnail_url: "https://placehold.co/600x400.png",
-  },
-  // 第218回国会用の追加法案（デザイン確認用）- ループで生成
-  ...Array.from({ length: 4 }, (_, i) => ({
-    name: `学校給食無償化促進法案（第${i + 2}号）`,
-    originating_house: (i % 2 === 0 ? "HR" : "HC") as "HR" | "HC",
-    status: (i % 2 === 0 ? "enacted" : "in_originating_house") as
-      | "enacted"
-      | "in_originating_house",
-    status_note: i % 2 === 0 ? "両院で可決、成立" : "参議院で審議中",
-    submitted_date: `2025-08-0${i + 1}T09:00:00+09:00`,
-    publish_status: "published" as const,
-    is_featured: false,
-    thumbnail_url: "https://placehold.co/600x400.png",
-  })),
-  {
-    name: "船荷証券の電子化に関する法律案",
-    originating_house: "HR",
-    status: "in_originating_house",
-    status_note: "衆議院で審議中",
-    submitted_date: "2025-09-15T09:00:00+09:00",
-    publish_status: "published",
-    is_featured: false,
-    thumbnail_url: "https://placehold.co/600x400.png",
-  },
-  {
-    name: "中学生・高校生向けプログラミング教育必修化法案",
-    originating_house: "HR",
-    status: "rejected",
-    status_note: "衆議院本会議で否決",
-    submitted_date: "2024-11-15T10:00:00+09:00",
-    publish_status: "published",
-    is_featured: false,
-    thumbnail_url: "https://placehold.co/600x400.png",
+    numberLabel: "質問",
+    name: "代表質疑・一般質問（令和8年第3回定例会）",
+    result: "実施",
+    resultNote:
+      "議案ではありません。本会議で行われた代表質疑（5人）・一般質問（28人）の記録です",
+    proposalType: "member",
+    tagLabels: [],
   },
 ];
+
+
+// 議案データ（sendaiBillMeta から生成）
+// 注: originating_house はスキーマ上必須のため "HR" を入れているが、
+// 仙台市議会は一院制であり、この値に意味はない。
+// status は審議結果に対応付けている（可決・認定・同意などは enacted、否決は rejected）。
+export const bills: BillInsert[] = sendaiBillMeta.map((meta) => ({
+  name: meta.name,
+  originating_house: "HR" as const,
+  status:
+    meta.result === "否決"
+      ? ("rejected" as const)
+      : ("enacted" as const),
+  status_note: `${meta.result}（${meta.resultNote}）`,
+  submitted_date: "2026-09-04T09:00:00+09:00",
+  publish_status: "published" as const,
+  is_featured:
+    meta.numberLabel === "第98号" || meta.numberLabel === "質問",
+  proposal_type: meta.proposalType,
+}));
 
 // 議案とタグの関連付け
-// billsの順番: [ガソリン税, こども家庭庁, 18歳選挙権, 学校給食, プログラミング教育]
-// tagsの順番: [エネルギー・環境, 子育て・教育, 選挙・政治改革]
 export function createBillsTags(
   insertedBills: { id: string; name: string }[],
   insertedTags: { id: string; label: string }[]
 ): Omit<BillsTagsInsert, "id" | "created_at">[] {
-  const billTagMap: { [billName: string]: string[] } = {
-    "ガソリン税暫定税率廃止法案": ["エネルギー・環境"],
-    "こども家庭庁予算大幅増額法案": ["子育て・教育"],
-    "18歳選挙権完全実施法案": ["選挙・政治改革"],
-    "学校給食無償化促進法案": ["子育て・教育"],
-    // 第218回国会用の追加法案（デザイン確認用）
-    ...Object.fromEntries(
-      Array.from({ length: 4 }, (_, i) => [
-        `学校給食無償化促進法案（第${i + 2}号）`,
-        ["子育て・教育"],
-      ])
-    ),
-    "船荷証券の電子化に関する法律案": ["エネルギー・環境"],
-    "中学生・高校生向けプログラミング教育必修化法案": ["子育て・教育"],
-  };
-
   const billsTags: Omit<BillsTagsInsert, "id" | "created_at">[] = [];
 
   for (const bill of insertedBills) {
-    const tagLabels = billTagMap[bill.name] || [];
-    for (const tagLabel of tagLabels) {
+    const meta = sendaiBillMeta.find((m) => m.name === bill.name);
+    if (!meta) continue;
+    for (const tagLabel of meta.tagLabels) {
       const tag = insertedTags.find((t) => t.label === tagLabel);
       if (tag) {
         billsTags.push({
@@ -174,100 +181,65 @@ export function createBillsTags(
   return billsTags;
 }
 
-const miraiStancesData: Omit<MiraiStanceInsert, "bill_id">[] = [
-  {
-    // ガソリン税暫定税率廃止法案に対する見解
-    type: "for",
-    comment: `私たちは、家計の負担を軽くするこの法案に賛成します。
+// 賛否が分かれた議案について、仙台市議会公式サイト「会議結果」に掲載された
+// 会派別賛否を事実として記録する（特定の立場の表明ではない）
+const miraiStancesByBillName: Record<
+  string,
+  Omit<MiraiStanceInsert, "bill_id">
+> = {
+  "令和7年度仙台市一般会計・特別会計歳入歳出決算認定に関する件": {
+    type: "neutral",
+    comment: `令和7年度決算は認定されました。一般会計分の採決では会派により賛否が分かれました。
 
-特に車が必要な地方の人たちには大きなメリットがあります。ただし、環境問題や道路整備の予算についても同時に考える必要があります。
+賛成: 自由民主党、公明党仙台市議団、市民フォーラム仙台、せんだい自民・参政の会、立憲民主党仙台、新政SENDAI、市民の会、自由民主党フォーラム
+反対: 日本共産党仙台市議団、日本維新の会、心豊かな社会をつくる会、持続可能な地域をつくる会
 
-電気自動車の普及促進など、環境に優しい対策もセットで進めるべきです。`,
+（出典: 仙台市議会公式サイト「令和8年 第3回定例会 会議結果」）`,
   },
-  {
-    // こども家庭庁予算大幅増額法案に対する見解
-    type: "for",
-    comment: `少子化対策は国の最重要課題の一つです。この法案による児童手当の増額と保育の無償化は、子育て世代の経済的負担を大幅に軽減します。
+  "仙台市特別用途地区建築条例の一部を改正する条例": {
+    type: "neutral",
+    comment: `この条例改正案は可決されました。採決では日本維新の会が反対し、他の会派は賛成しました。
 
-特に第3子以降への手厚い支援は、出生率向上に効果的だと考えます。財源確保についても企業の子ども支援金など、社会全体で支える仕組みが評価できます。`,
+（出典: 仙台市議会公式サイト「令和8年 第3回定例会 会議結果」）`,
   },
-  {
-    // 18歳選挙権完全実施法案に対する見解
-    type: "for",
-    comment: `18歳選挙権が導入されても、若者の投票率が低いままでは意味がありません。
+  "意見書第12号 非核三原則の堅持と「核兵器のない世界」の実現に向けた取組の推進を求める件": {
+    type: "neutral",
+    comment: `意見書第12号は可決されました。採決では会派により賛否が分かれました。
 
-この法案による主権者教育の充実と投票環境の改善は、民主主義の質を高める重要な取り組みです。デジタルネイティブ世代に合わせた情報提供の現代化も評価できます。`,
+賛成: 公明党仙台市議団、日本共産党仙台市議団、立憲民主党仙台、市民の会、持続可能な地域をつくる会、市民フォーラム仙台（賛成8人・反対1人）
+反対: 自由民主党、せんだい自民・参政の会、新政SENDAI、日本維新の会、心豊かな社会をつくる会、自由民主党フォーラム
+
+（出典: 仙台市議会公式サイト「令和8年 第3回定例会 会議結果」）`,
   },
-  {
-    // 学校給食無償化促進法案に対する見解
-    type: "for",
-    comment: `学校給食の無償化は、子育て支援と教育の充実を同時に実現する重要な政策です。
+  "意見書第13号 我が国の安全保障の確保と「核兵器のない世界」に向けた現実的な取組を求める件": {
+    type: "neutral",
+    comment: `意見書第13号は否決されました。採決では会派により賛否が分かれました。
 
-全ての子どもが質の高い食事を平等に受けられることは、健康格差の解消にもつながります。地産地消の推進により地域経済の活性化も期待できます。`,
+賛成: 自由民主党、せんだい自民・参政の会、新政SENDAI、日本維新の会、心豊かな社会をつくる会、自由民主党フォーラム、市民フォーラム仙台（賛成1人・反対8人）
+反対: 公明党仙台市議団、日本共産党仙台市議団、立憲民主党仙台、持続可能な地域をつくる会
+退席: 市民の会
+
+（出典: 仙台市議会公式サイト「令和8年 第3回定例会 会議結果」）`,
   },
-  {
-    // 船荷証券の電子化に関する法律案に対する見解
-    type: "conditional_for",
-    comment: `国際海運のデジタル化は避けられない潮流であり、電子船荷証券の法整備は重要です。
+  "決議第3号 「みやぎ企業立地奨励金」の見直しについての協議を求める件": {
+    type: "neutral",
+    comment: `決議第3号は可決されました。採決では、せんだい自民・参政の会が反対5人・退席1人、他の会派は賛成しました。
 
-ただし、中小フォワーダーや地方港湾事業者への技術支援・移行期間の確保が不十分であれば、実務上の混乱を招く恐れがあります。
-
-国際条約（MLETR）との整合性を保ちつつ、段階的な導入と十分なサポート体制の構築を条件に賛成します。`,
-    // 新フォーマット（旧フォーマットの comment より優先して表示される）
-    reason_summary: "移行支援の確保を条件に、海運のデジタル化を進めるため賛成します。",
-    reason_points: [
-      "国際海運のデジタル化は避けられない潮流であり、電子船荷証券の法整備は重要です",
-      "一方で、中小フォワーダーや地方港湾事業者への技術支援・移行期間が不十分だと、実務上の混乱を招く恐れがあります",
-      "国際条約（MLETR）との整合性を保ちつつ、段階的な導入と十分なサポート体制の構築を条件に賛成します",
-    ],
-    supplements: [
-      {
-        title: "今後の働きかけ",
-        body: `- 移行支援の拡充：中小事業者向けのシステム導入補助と相談窓口の設置を求めます
-- 段階的な導入：紙の船荷証券との併用期間を十分に確保することを求めます`,
-      },
-      {
-        title: "各議員の判断",
-        body: `| 議員 | 賛否 |
-| --- | --- |
-| 議員A | 賛成 |
-| 議員B | 賛成 |
-| 議員C | 反対 |`,
-      },
-      // 本文が空の補足情報は公開サイトに表示されない
-      { title: "採決結果", body: "" },
-    ],
+（出典: 仙台市議会公式サイト「令和8年 第3回定例会 会議結果」）`,
   },
-  // 第218回国会用の追加法案（デザイン確認用）- 同じ見解を4件追加
-  ...Array.from({ length: 4 }, () => ({
-    type: "for" as const,
-    comment: `学校給食の無償化は、子育て支援と教育の充実を同時に実現する重要な政策です。
-
-全ての子どもが質の高い食事を平等に受けられることは、健康格差の解消にもつながります。地産地消の推進により地域経済の活性化も期待できます。`,
-  })),
-  {
-    // プログラミング教育必修化法案に対する見解
-    type: "against",
-    comment: `デジタル人材の育成は重要ですが、準備不足での拙速な必修化には反対です。
-
-教員の養成、設備の整備、カリキュラムの検討など、十分な準備期間が必要です。段階的な導入を検討し、質の高いプログラミング教育を実現すべきです。`,
-    // 新フォーマット（補足情報なし）
-    reason_summary: "拙速な必修化より、十分な準備期間の確保を優先すべきです。",
-    reason_points: [
-      "デジタル人材の育成が重要であることには異論ありません",
-      "しかし、教員の養成や設備の整備、カリキュラムの検討が追いついていません",
-      "段階的な導入で質の高いプログラミング教育を実現すべきと考え、本法律案には反対します",
-    ],
-  },
-];
+};
 
 export function createMiraiStances(
   insertedBills: { id: string; name: string }[]
 ): MiraiStanceInsert[] {
-  return miraiStancesData.map((stance, index) => ({
-    ...stance,
-    bill_id: insertedBills[index]?.id || "",
-  }));
+  const stances: MiraiStanceInsert[] = [];
+  for (const bill of insertedBills) {
+    const stance = miraiStancesByBillName[bill.name];
+    if (stance) {
+      stances.push({ ...stance, bill_id: bill.id });
+    }
+  }
+  return stances;
 }
 
 // インタビュー設定を作成（最初の法案用）

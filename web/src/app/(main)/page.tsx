@@ -1,7 +1,7 @@
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
+import { AboutFork } from "@/components/top/about-fork";
 import { ComingSoonSection } from "@/components/top/coming-soon-section";
-import { TeamMirai } from "@/components/top/team-mirai";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillSearchOverlay } from "@/features/bills/client/components/bill-search-overlay";
@@ -143,8 +143,8 @@ export default async function Home() {
         {/* みらい議会とは セクション */}
         <About />
 
-        {/* チームみらいについて セクション */}
-        <TeamMirai />
+        {/* このサイトについて セクション */}
+        <AboutFork />
 
         {/* 免責事項 */}
         <BillDisclaimer />

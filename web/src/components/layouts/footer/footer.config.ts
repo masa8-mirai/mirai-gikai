@@ -25,18 +25,18 @@ export const primaryLinks: FooterLink[] = [
     href: routes.home(),
   },
   {
-    label: "みらい議会とは",
-    href: EXTERNAL_LINKS.ABOUT_NOTE,
+    label: "本家「みらい議会」",
+    href: EXTERNAL_LINKS.MIRAI_GIKAI_OFFICIAL,
     external: true,
   },
   {
-    label: "チームみらいについて",
-    href: EXTERNAL_LINKS.TEAM_MIRAI_ABOUT,
+    label: "フォーク元リポジトリ",
+    href: EXTERNAL_LINKS.UPSTREAM_GITHUB_REPO,
     external: true,
   },
   {
-    label: "寄附で応援する",
-    href: EXTERNAL_LINKS.DONATION,
+    label: "ソースコード（このサイト）",
+    href: EXTERNAL_LINKS.GITHUB_REPO,
     external: true,
   },
 ];

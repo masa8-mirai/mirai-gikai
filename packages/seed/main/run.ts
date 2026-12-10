@@ -96,44 +96,30 @@ async function seedDatabase() {
 
     console.log(`✅ Inserted ${insertedBills.length} bills`);
 
-    // Link first 3 bills to the 219 diet session (current session)
-    const session219Id = insertedDietSessions[0]?.id;
-    if (session219Id) {
-      const billsToLink = insertedBills.slice(0, 3);
-      for (const bill of billsToLink) {
+    // 全議案を仙台市議会の会期（令和8年第3回定例会）に紐付け
+    const sendaiSessionId = insertedDietSessions[0]?.id;
+    if (sendaiSessionId) {
+      for (const bill of insertedBills) {
         await supabase
           .from("bills")
-          .update({ diet_session_id: session219Id })
+          .update({ diet_session_id: sendaiSessionId })
           .eq("id", bill.id);
       }
-      console.log(`🔗 Linked ${billsToLink.length} bills to 219 diet session`);
-    }
-
-    // Link last 5 bills to the 218 diet session (previous session)
-    const session218Id = insertedDietSessions[1]?.id;
-    if (session218Id) {
-      const bills218 = insertedBills.slice(-5);
-      for (const bill of bills218) {
-        await supabase
-          .from("bills")
-          .update({ diet_session_id: session218Id })
-          .eq("id", bill.id);
-      }
-      console.log(`🔗 Linked ${bills218.length} bills to 218 diet session`);
+      console.log(
+        `🔗 Linked ${insertedBills.length} bills to Sendai diet session`
+      );
     }
 
     const knowledgeSourceByBillName: Record<
       string,
       { knowledge_source: string; use_knowledge_source_in_chat: boolean }
     > = {
-      "ガソリン税暫定税率廃止法案": {
-        knowledge_source:
-          "この法案についてあなたの意見を聞かせてください。",
-        use_knowledge_source_in_chat: true,
-      },
-      "船荷証券の電子化に関する法律案": {
-        knowledge_source:
-          "船荷証券（B/L）の電子化に関する法律案について、あなたの意見を聞かせてください。",
+      仙台国際探究ラボ条例: {
+        knowledge_source: `仙台市議会公式サイト 令和8年第3回定例会 議案付託表
+https://www.gikai.city.sendai.jp/schedule/previous_committee/commit_2026/gianhutaku_R8_no3.pdf
+
+仙台市議会公式サイト 令和8年 第3回定例会 会議結果
+https://gikai.city.sendai.jp/result/result/confe_2026/gian_r8_3.html`,
         use_knowledge_source_in_chat: true,
       },
     };
