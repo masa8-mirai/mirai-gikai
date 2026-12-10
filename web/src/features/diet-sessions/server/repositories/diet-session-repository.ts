@@ -123,7 +123,7 @@ export async function findLatestClosedDietSession(
 }
 
 /**
- * 指定日より前に始まった会期を新しい順にすべて取得する。
+ * 指定日以前に始まった会期を新しい順にすべて取得する（アクティブ会期を含む）。
  *
  * トップページの「過去の会期一覧」用。一覧からリンクするため slug のない会期は除く。
  */
@@ -135,7 +135,7 @@ export async function findDietSessionsBefore(
   const { data, error } = await supabase
     .from("diet_sessions")
     .select("*")
-    .lt("start_date", beforeStartDate)
+    .lte("start_date", beforeStartDate)
     .not("slug", "is", null)
     .order("start_date", { ascending: false });
 
