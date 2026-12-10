@@ -79,7 +79,7 @@ const _getCachedPreviousSessionBills = unstable_cache(
 
     return billsWithContent;
   },
-  ["previous-session-bills"],
+  ["previous-session-bills-sendai-archive"],
   {
     revalidate: 600, // 10分
     tags: [CACHE_TAGS.BILLS, CACHE_TAGS.INTERVIEW_CONFIGS],
