@@ -1,4 +1,5 @@
 import { Container } from "@/components/layouts/container";
+import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/types";
 import { InterviewLandingSection } from "@/features/interview-config/client/components/interview-landing-section";
 import { getInterviewConfig } from "@/features/interview-config/server/loaders/get-interview-config";
@@ -58,12 +59,14 @@ export async function BillDetailLayout({
       <BillDetailClient
         bill={bill}
         currentDifficulty={currentDifficulty}
-        hasInterviewConfig={interviewConfig != null}
+        hasInterviewConfig={AI_FEATURES_ENABLED && interviewConfig != null}
       >
         <BillDetailHeader
           bill={bill}
-          hasInterviewConfig={interviewConfig != null}
-          opinionCount={topicAnalysis?.total_opinions ?? 0}
+          hasInterviewConfig={AI_FEATURES_ENABLED && interviewConfig != null}
+          opinionCount={
+            AI_FEATURES_ENABLED ? (topicAnalysis?.total_opinions ?? 0) : 0
+          }
           topicCount={topicAnalysis?.topics.length ?? 0}
           versionLevel={showVersionLink ? currentDifficulty : undefined}
         />
@@ -83,15 +86,17 @@ export async function BillDetailLayout({
 
       <Container>
         {/* 法案のトピック一覧（AIインタビュー意見の整理） */}
-        <div className="my-8">
-          <BillTopicsPreviewSection
-            billId={bill.id}
-            topics={topicAnalysis?.topics ?? []}
-            publicReportCount={publicReportsResult.totalCount}
-          />
-        </div>
+        {AI_FEATURES_ENABLED && (
+          <div className="my-8">
+            <BillTopicsPreviewSection
+              billId={bill.id}
+              topics={topicAnalysis?.topics ?? []}
+              publicReportCount={publicReportsResult.totalCount}
+            />
+          </div>
+        )}
 
-        {interviewConfig != null && (
+        {AI_FEATURES_ENABLED && interviewConfig != null && (
           <div className="my-8">
             <InterviewLandingSection billId={bill.id} />
           </div>

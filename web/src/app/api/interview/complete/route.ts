@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { completeInterviewSession } from "@/features/interview-session/server/services/complete-interview-session";
 import { verifySessionOwnership } from "@/features/interview-session/server/utils/verify-session-ownership";
 import {
@@ -7,6 +8,9 @@ import {
 } from "@/features/interview-session/shared/utils/optional-boolean";
 
 export async function POST(req: Request) {
+  if (!AI_FEATURES_ENABLED) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   const { sessionId, isPublic, isDataReuseConsented } = await req.json();
   const isPublicByUser = parseOptionalBoolean(isPublic);
   const dataReuseConsented = parseOptionalBoolean(isDataReuseConsented);

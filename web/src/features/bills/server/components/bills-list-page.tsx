@@ -14,6 +14,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { HomeChatClient } from "@/features/chat/client/components/home-chat-client";
 import { routes } from "@/lib/routes";
@@ -52,7 +53,10 @@ export async function BillsListPage({
 }: {
   searchParams: BillsListSearchParams;
 }) {
-  const params = parseBillsListParams(searchParams);
+  const parsedParams = parseBillsListParams(searchParams);
+  const params = AI_FEATURES_ENABLED
+    ? parsedParams
+    : { ...parsedParams, interviewOnly: false };
   const [allBills, featuredTags, currentDifficulty] = await Promise.all([
     getBillsWithReportCounts(),
     getFeaturedTags(),
@@ -193,30 +197,32 @@ export async function BillsListPage({
         アイコンが入った瞬間に行の高さが変わって下の一覧が数px動く。block に
         してベースラインへの依存を切る。
       */}
-        <Link
-          href={href({ interviewOnly: !params.interviewOnly })}
-          role="checkbox"
-          aria-checked={params.interviewOnly}
-          className="mb-4 flex w-fit items-center gap-2 text-[13px] font-bold"
-        >
-          {/*
+        {AI_FEATURES_ENABLED && (
+          <Link
+            href={href({ interviewOnly: !params.interviewOnly })}
+            role="checkbox"
+            aria-checked={params.interviewOnly}
+            className="mb-4 flex w-fit items-center gap-2 text-[13px] font-bold"
+          >
+            {/*
           枠線の有無で寸法が変わらないよう、選択時も border を残して色だけ
           透明にする。太さが変わると行の高さが動いて一覧がずれる。
         */}
-          <span
-            className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border ${
-              params.interviewOnly
-                ? "border-transparent bg-mirai-gradient"
-                : "border-mirai-border-light bg-white"
-            }`}
-            aria-hidden
-          >
-            {params.interviewOnly && (
-              <Check className="h-3 w-3 text-black" strokeWidth={3.5} />
-            )}
-          </span>
-          AIインタビュー受付中のみ表示
-        </Link>
+            <span
+              className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border ${
+                params.interviewOnly
+                  ? "border-transparent bg-mirai-gradient"
+                  : "border-mirai-border-light bg-white"
+              }`}
+              aria-hidden
+            >
+              {params.interviewOnly && (
+                <Check className="h-3 w-3 text-black" strokeWidth={3.5} />
+              )}
+            </span>
+            AIインタビュー受付中のみ表示
+          </Link>
+        )}
 
         <div className="mb-3 flex items-center gap-3">
           <p className="text-[13px] font-bold text-mirai-text-secondary">
@@ -266,14 +272,16 @@ export async function BillsListPage({
       </Container>
 
       {/* チャットはトップと同じものを出す。文脈は表示中の一覧に合わせる。 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={bills.map((bill) => ({
-          name: chatBillName(bill),
-          summary: bill.bill_content?.summary,
-          tags: bill.tags?.map((tag) => tag.label) ?? [],
-        }))}
-      />
+      {AI_FEATURES_ENABLED && (
+        <HomeChatClient
+          currentDifficulty={currentDifficulty}
+          bills={bills.map((bill) => ({
+            name: chatBillName(bill),
+            summary: bill.bill_content?.summary,
+            tags: bill.tags?.map((tag) => tag.label) ?? [],
+          }))}
+        />
+      )}
     </>
   );
 }

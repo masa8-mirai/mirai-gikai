@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { RubySafeLineClamp } from "@/components/ruby-safe-line-clamp";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
 import { getArticleReviewState } from "../../../shared/utils/article-review-state";
@@ -75,12 +76,13 @@ export function BillCard({ bill }: BillCardProps) {
                 className="text-sm leading-relaxed"
               />
               {/* タグ表示 */}
-              {(bill.tags.length > 0 || bill.hasPublicInterview) && (
+              {(bill.tags.length > 0 ||
+                (AI_FEATURES_ENABLED && bill.hasPublicInterview)) && (
                 <div className="flex flex-wrap gap-3">
                   {bill.tags.map((tag) => (
                     <BillTag key={tag.id} tag={tag} />
                   ))}
-                  {bill.hasPublicInterview && (
+                  {AI_FEATURES_ENABLED && bill.hasPublicInterview && (
                     <span className="inline-flex items-center justify-center px-3 py-1 text-xs font-medium text-black bg-mirai-light-gradient rounded-full">
                       AIインタビュー受付中
                     </span>

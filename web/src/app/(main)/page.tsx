@@ -1,7 +1,9 @@
+import Image from "next/image";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { AboutFork } from "@/components/top/about-fork";
 import { ComingSoonSection } from "@/components/top/coming-soon-section";
+import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillDisclaimer } from "@/features/bills/client/components/bill-detail/bill-disclaimer";
 import { BillSearchOverlay } from "@/features/bills/client/components/bill-search-overlay";
@@ -69,6 +71,23 @@ export default async function Home() {
 
   return (
     <>
+      {/* ヒーロー画像（定禅寺通風の並木道） */}
+      <Container className="pt-24 md:pt-5">
+        <figure className="relative overflow-hidden rounded-2xl">
+          <Image
+            src="/img/hero_background.png"
+            alt="並木道のイメージ"
+            width={1920}
+            height={1080}
+            priority
+            className="h-44 w-full object-cover sm:h-56 md:h-72"
+          />
+          <figcaption className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[10px] text-white">
+            AIが生成した画像です
+          </figcaption>
+        </figure>
+      </Container>
+
       {/* 本日の国会セクション */}
       <CurrentDietSession
         session={currentSession}
@@ -98,7 +117,9 @@ export default async function Home() {
               会期では絞らない（閉会中でも受付中なら案内する）ため、注目と違って
               inSession で出し分けない。
             */}
-            <InterviewOpenBillSection bills={interviewOpenBills} />
+            {AI_FEATURES_ENABLED && (
+              <InterviewOpenBillSection bills={interviewOpenBills} />
+            )}
 
             {/*
               注目の法案は会期中だけ出す。閉会中に「注目」を掲げても、審議が
@@ -151,10 +172,12 @@ export default async function Home() {
       </Container>
 
       {/* チャット機能 */}
-      <HomeChatClient
-        currentDifficulty={currentDifficulty}
-        bills={shownBills.map(toBillChatContext)}
-      />
+      {AI_FEATURES_ENABLED && (
+        <HomeChatClient
+          currentDifficulty={currentDifficulty}
+          bills={shownBills.map(toBillChatContext)}
+        />
+      )}
     </>
   );
 }

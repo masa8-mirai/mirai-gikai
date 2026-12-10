@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { RubySafeLineClamp } from "@/components/ruby-safe-line-clamp";
 import { Card } from "@/components/ui/card";
+import { AI_FEATURES_ENABLED } from "@/config/ai-features";
 import { routes } from "@/lib/routes";
 import { formatDateWithDots } from "@/lib/utils/date";
 import type { BillWithContent } from "../../../shared/types";
@@ -31,7 +32,8 @@ export function BillSearchCard({ bill }: { bill: BillWithContent }) {
   const summary = bill.bill_content?.summary;
   const reportCount = bill.publicReportCount ?? 0;
   const hasBadges =
-    bill.tags.length > 0 || bill.hasPublicInterview || reportCount > 0;
+    bill.tags.length > 0 ||
+    (AI_FEATURES_ENABLED && (bill.hasPublicInterview || reportCount > 0));
 
   return (
     <Card className="overflow-hidden border border-black shadow-none transition-colors hover:bg-muted/50">
@@ -91,11 +93,11 @@ export function BillSearchCard({ bill }: { bill: BillWithContent }) {
             {bill.tags.map((tag) => (
               <BillTag key={tag.id} tag={tag} />
             ))}
-            {bill.hasPublicInterview && (
+            {AI_FEATURES_ENABLED && bill.hasPublicInterview && (
               <BillPill>AIインタビュー受付中</BillPill>
             )}
             {/* 回答が集まっている議案だけ数字を出す。0人と書くと参加をためらわせる。 */}
-            {reportCount > 0 && (
+            {AI_FEATURES_ENABLED && reportCount > 0 && (
               <BillPill>💬 {reportCount}人がAIインタビューに回答</BillPill>
             )}
           </div>
