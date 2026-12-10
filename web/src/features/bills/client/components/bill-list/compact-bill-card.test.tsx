@@ -90,7 +90,7 @@ describe("CompactBillCard", () => {
     expect(screen.getByText(DATE_LINE)).toHaveTextContent("2026.2.3 提出");
   });
 
-  // 成立済みでも日付が無いことはある。バッジの「法案成立」と取り違えない。
+  // 成立済みでも日付が無いことはある。バッジの「議決済み」と取り違えない。
   it("日付が無ければ日付の行を出さない", () => {
     render(
       <CompactBillCard

@@ -45,7 +45,7 @@ export async function BillDetailLayout({
     getPublishedSupplementaryResolutions(bill.id),
   ]);
 
-  // 法案提出前は賛否の中身（動画・附帯決議）を出さない
+  // 議案提出前は賛否の中身（動画・附帯決議）を出さない
   const isStanceDisclosed = bill.status !== "preparing";
 
   return (
@@ -85,7 +85,7 @@ export async function BillDetailLayout({
       </BillDetailClient>
 
       <Container>
-        {/* 法案のトピック一覧（AIインタビュー意見の整理） */}
+        {/* 議案のトピック一覧（AIインタビュー意見の整理） */}
         {AI_FEATURES_ENABLED && (
           <div className="my-8">
             <BillTopicsPreviewSection
@@ -102,14 +102,14 @@ export async function BillDetailLayout({
           </div>
         )}
         {/*
-          賛否が未設定・非公開（公開日時前を含む）なら出さない。法案提出前でも、
-          賛否を登録していない段階で「法案提出前」のカードだけを出すことはしない。
+          賛否が未設定・非公開（公開日時前を含む）なら出さない。議案提出前でも、
+          賛否を登録していない段階で「議案提出前」のカードだけを出すことはしない。
         */}
         {bill.mirai_stance && (
           <>
             {/*
               動画と附帯決議（院ごとの公開確認を経たもの）は賛否の判断に関する内容なので、
-              賛否が公開されていない間・法案提出前は出さない。
+              賛否が公開されていない間・議案提出前は出さない。
               動画は賛否カードの中、附帯決議はその次の独立したセクションに置く。
             */}
             <div className="my-8">

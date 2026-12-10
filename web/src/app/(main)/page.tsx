@@ -1,4 +1,6 @@
+import type { Route } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/layouts/container";
 import { About } from "@/components/top/about";
 import { AboutFork } from "@/components/top/about-fork";
@@ -22,6 +24,7 @@ import { HomeChatClient } from "@/features/chat/client/components/home-chat-clie
 import { CurrentDietSession } from "@/features/diet-sessions/client/components/current-diet-session";
 import { getCurrentDietSession } from "@/features/diet-sessions/server/loaders/get-current-diet-session";
 import { getLatestClosedDietSession } from "@/features/diet-sessions/server/loaders/get-latest-closed-diet-session";
+import { routes } from "@/lib/routes";
 import { getJapanTime } from "@/lib/utils/date";
 
 /** カテゴリタブの「注目」から飛ばす先。 */
@@ -96,6 +99,20 @@ export default async function Home() {
       />
 
       <Container>
+        <Link
+          href={routes.musicHall() as Route}
+          className="mt-4 flex flex-col gap-1 rounded-2xl border border-mirai-border bg-white px-5 py-4"
+        >
+          <span className="text-xs font-bold text-mirai-text-secondary">
+            特集
+          </span>
+          <span className="text-lg font-bold text-primary-accent">
+            市民音楽ホール特集
+          </span>
+          <span className="text-sm text-mirai-text">
+            音楽ホール等複合施設整備の議案・質問・経緯を時系列でまとめています
+          </span>
+        </Link>
         <div className="pt-4">
           <CategoryTabs
             billsByTag={billsByTag}
@@ -122,7 +139,7 @@ export default async function Home() {
             )}
 
             {/*
-              注目の法案は会期中だけ出す。閉会中に「注目」を掲げても、審議が
+              注目の議案は会期中だけ出す。閉会中に「注目」を掲げても、審議が
               動いていない期間の情報を強調することになる。
               なお getFeaturedBills はアクティブ会期が無いと全件スコープに
               落ちるので、データ側だけでは空にならない。

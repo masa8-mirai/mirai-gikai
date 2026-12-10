@@ -16,7 +16,7 @@ export function MiraiStanceCard({
   billStatus,
   children,
 }: MiraiStanceCardProps) {
-  // 法案提出前の場合は専用のスタイルを使用
+  // 議案提出前の場合は専用のスタイルを使用
   const isPreparing = billStatus === "preparing";
 
   const styles = getStanceStyles(stance, isPreparing);
@@ -51,12 +51,12 @@ export function MiraiStanceCard({
 
             {/* 判断の理由 */}
             {isPreparing ? (
-              <StanceComment comment="法案提出後、党内で検討のうえ賛否を表明します。" />
+              <StanceComment comment="議案提出後、党内で検討のうえ賛否を表明します。" />
             ) : (
               <StanceReason stance={stance} />
             )}
 
-            {/* 法案提出前は賛否の中身を出さないため、関連する内容も出さない */}
+            {/* 議案提出前は賛否の中身を出さないため、関連する内容も出さない */}
             {!isPreparing && children && (
               <div className="border-t border-mirai-border pt-8">
                 {children}
