@@ -28,6 +28,6 @@ export async function getPastDietSessions(): Promise<SluggedDietSession[]> {
 const _getCachedPastDietSessions = unstable_cache(
   async (activeStartDate: string): Promise<SluggedDietSession[]> =>
     findDietSessionsBefore(activeStartDate),
-  ["past-diet-sessions-sendai-archive"],
+  ["past-diet-sessions-sendai-archive-v2"],
   { revalidate: 3600, tags: [CACHE_TAGS.DIET_SESSIONS] }
 );
