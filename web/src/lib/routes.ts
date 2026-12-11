@@ -15,6 +15,7 @@ export const routes = {
   developersOpenDataApi: () => "/developers/open-data-api" as const,
   interviewDataTerms: () => "/developers/interview-data-terms" as const,
   musicHall: () => "/music-hall" as const,
+  questions: () => "/questions" as const,
 
   // ── 議案 ──────────────────────────────────────────
   billsList: () => "/bills" as const,

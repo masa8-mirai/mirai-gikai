@@ -5,14 +5,22 @@ import { Header } from "@/components/header";
 import { AuthGate } from "@/components/layouts/auth-gate";
 import { Footer } from "@/components/layouts/footer/footer";
 import { MainLayout } from "@/components/layouts/main-layout";
+import {
+  formatLastUpdatedAt,
+  getLastUpdatedAt,
+} from "@/features/site-update/server/loaders/get-last-updated-at";
 import { env } from "@/lib/env";
 import { RubyfulInitializer } from "@/lib/rubyful";
 
-export default function MainGroupLayout({
+export default async function MainGroupLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const lastUpdatedAtIso = await getLastUpdatedAt();
+  const lastUpdatedAt = lastUpdatedAtIso
+    ? formatLastUpdatedAt(lastUpdatedAtIso)
+    : null;
   return (
     <>
       <SpeedInsights />
@@ -25,7 +33,7 @@ export default function MainGroupLayout({
         <main className="min-h-dvh md:min-h-[calc(100dvh-96px)] bg-mirai-surface">
           {children}
         </main>
-        <Footer />
+        <Footer lastUpdatedAt={lastUpdatedAt} />
       </MainLayout>
     </>
   );

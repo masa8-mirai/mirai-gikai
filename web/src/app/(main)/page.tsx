@@ -113,6 +113,20 @@ export default async function Home() {
             音楽ホール等複合施設整備の議案・質問・経緯を時系列でまとめています
           </span>
         </Link>
+        <Link
+          href={routes.questions() as Route}
+          className="mt-4 flex flex-col gap-1 rounded-2xl border border-mirai-border bg-white px-5 py-4"
+        >
+          <span className="text-xs font-bold text-mirai-text-secondary">
+            質問
+          </span>
+          <span className="text-lg font-bold text-primary-accent">
+            代表質疑・一般質問
+          </span>
+          <span className="text-sm text-mirai-text">
+            令和8年第1〜3回定例会の質問を議員ごとにまとめています（97人・650項目）
+          </span>
+        </Link>
         <div className="pt-4">
           <CategoryTabs
             billsByTag={billsByTag}

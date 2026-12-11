@@ -8,7 +8,7 @@ import { isInterviewPage } from "@/lib/page-layout-utils";
 import { routes } from "@/lib/routes";
 import { policyLinks, primaryLinks } from "./footer.config";
 
-export function Footer() {
+export function Footer({ lastUpdatedAt }: { lastUpdatedAt?: string | null }) {
   const pathname = usePathname();
 
   if (isInterviewPage(pathname)) {
@@ -22,6 +22,7 @@ export function Footer() {
         <FooterPrimaryLinks />
         <FooterPolicies />
         <FooterDisclaimer />
+        <FooterLastUpdated lastUpdatedAt={lastUpdatedAt} />
         <FooterCopyright />
       </div>
     </footer>
@@ -116,6 +117,21 @@ function FooterCopyright() {
   return (
     <div className="text-center text-sm font-medium text-slate-800">
       © 2026 みらい議会＠仙台市
+    </div>
+  );
+}
+
+function FooterLastUpdated({
+  lastUpdatedAt,
+}: {
+  lastUpdatedAt?: string | null;
+}) {
+  if (!lastUpdatedAt) {
+    return null;
+  }
+  return (
+    <div className="text-center text-sm font-bold text-slate-800 mb-3">
+      最終更新日時: {lastUpdatedAt}
     </div>
   );
 }
