@@ -15,7 +15,7 @@ export function ArticleReportLead({ onOpen }: { onOpen?: () => void }) {
               onClick={onOpen}
               className="inline text-[13px] font-medium leading-[1.6] text-mirai-text-slate underline-offset-[3px] hover:opacity-70"
             >
-              こちらから
+              誤り報告フォームから
             </Button>
             お知らせください。
           </>

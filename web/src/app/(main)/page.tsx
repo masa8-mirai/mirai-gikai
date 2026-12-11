@@ -75,6 +75,7 @@ export default async function Home() {
   return (
     <>
       {/* ヒーロー画像（定禅寺通風の並木道） */}
+      <h1 className="sr-only">みらい議会＠仙台市</h1>
       <Container className="pt-24 md:pt-5">
         <figure className="relative overflow-hidden rounded-2xl">
           <Image
@@ -85,7 +86,7 @@ export default async function Home() {
             priority
             className="h-44 w-full object-cover sm:h-56 md:h-72"
           />
-          <figcaption className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[10px] text-white">
+          <figcaption className="absolute right-2 bottom-2 rounded bg-black/75 px-2 py-1 text-xs text-white">
             AIが生成した画像です
           </figcaption>
         </figure>

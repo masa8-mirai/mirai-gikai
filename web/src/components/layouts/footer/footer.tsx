@@ -60,7 +60,7 @@ function FooterPrimaryLinks() {
               href={link.href as Route}
               target={link.external ? "_blank" : undefined}
               rel={link.external ? "noreferrer" : undefined}
-              className="transition-colors hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              className="inline-block px-2 py-2.5 transition-colors hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
             >
               {link.label}
             </Link>
@@ -72,11 +72,11 @@ function FooterPrimaryLinks() {
 }
 
 const policyLinkClassName =
-  "transition-colors hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
+  "inline-block px-1.5 py-2 transition-colors hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
 
 function FooterPolicies() {
   return (
-    <div className="flex flex-col items-center text-[12px] font-semibold text-slate-800 mb-5">
+    <div className="flex flex-col items-center text-[13px] font-semibold text-slate-800 mb-5">
       <ul className="flex flex-wrap justify-center gap-x-2 gap-y-1">
         {policyLinks.map((policy, index) => (
           <li key={policy.label} className="flex items-center gap-2">
@@ -104,7 +104,7 @@ function FooterPolicies() {
 
 function FooterDisclaimer() {
   return (
-    <div className="text-center text-[12px] font-medium text-slate-800 mb-5">
+    <div className="text-center text-[13px] leading-relaxed font-medium text-slate-800 mb-5">
       <p>これは政党チームみらいが運営しているものではありません</p>
       <p>
         本家「みらい議会」をフォークして作成した、仙台市議会版の非公式サイトです

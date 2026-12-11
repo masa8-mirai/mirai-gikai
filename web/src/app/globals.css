@@ -60,11 +60,11 @@
   /* Text */
   --color-mirai-text: #1f2937;
   --color-mirai-text-secondary: #404040;
-  --color-mirai-text-muted: #8e8e93;
-  --color-mirai-text-placeholder: #aeaeb2;
+  --color-mirai-text-muted: #55555c;
+  --color-mirai-text-placeholder: #66666e;
   --color-mirai-text-note: #4c4c4c;
   --color-mirai-text-subtle: #666666;
-  --color-mirai-text-close: #9f9b9b;
+  --color-mirai-text-close: #595454;
   --color-mirai-text-slate: #4b5563;
 
   /* Surface / Background */
@@ -120,12 +120,12 @@
   /* Topic analysis */
   --color-topic-info-bg: #e5f3f0;
   --color-topic-chip-bg: #f1f1f1;
-  --color-topic-count: #6b7775;
-  --color-topic-label: #909090;
+  --color-topic-count: #46524f;
+  --color-topic-label: #545454;
   --color-topic-affected: #c8642a;
   --color-topic-industry: #2563a8;
   --color-topic-expert: #0f8472;
-  --color-topic-citizen: #909090;
+  --color-topic-citizen: #545454;
 
   /* 引用文の明朝体（Noto Serif JP） */
   --font-mirai-serif: var(--font-noto-serif-jp);
@@ -145,7 +145,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.656 0 0);
+  --muted-foreground: oklch(0.44 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -213,7 +213,7 @@
   }
 
   *:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
 
@@ -223,7 +223,7 @@
   }
 
   button:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
 
@@ -233,7 +233,7 @@
   }
 
   a:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
 
@@ -243,7 +243,7 @@
   }
 
   table:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
 
