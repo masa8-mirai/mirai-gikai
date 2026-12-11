@@ -50,6 +50,18 @@ function withPreferredBillContent<
     bill_contents: pickPreferredBillContent(row.bill_contents, difficultyLevel),
   }));
 }
+
+/**
+ * ID一覧を分割する。数百件のUUIDを一度に `in` へ渡すとリクエストURLが
+ * 長くなりすぎ、Supabase側にヘッダ過大として弾かれるため。
+ */
+function chunkIds(ids: string[], size = 100): string[][] {
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += size) {
+    chunks.push(ids.slice(i, i + size));
+  }
+  return chunks;
+}
 export async function findPublishedBillsWithContents(
   difficultyLevel: DifficultyLevelEnum
 ) {
@@ -296,16 +308,20 @@ export async function findTagsByBillIds(
   }
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("bills_tags")
-    .select("bill_id, tags(id, label)")
-    .in("bill_id", billIds);
+  const rows = [];
+  for (const chunk of chunkIds(billIds)) {
+    const { data, error } = await supabase
+      .from("bills_tags")
+      .select("bill_id, tags(id, label)")
+      .in("bill_id", chunk);
 
-  if (error) {
-    throw new Error(`Failed to fetch tags: ${error.message}`);
+    if (error) {
+      throw new Error(`Failed to fetch tags: ${error.message}`);
+    }
+    rows.push(...(data ?? []));
   }
 
-  return groupTagsByBillId(data ?? []);
+  return groupTagsByBillId(rows);
 }
 
 // ============================================================
@@ -732,18 +748,24 @@ export async function findBillIdsWithPublicInterview(
   }
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("interview_configs")
-    .select("bill_id")
-    .in("bill_id", billIds)
-    .eq("status", "public");
+  const found = new Set<string>();
+  for (const chunk of chunkIds(billIds)) {
+    const { data, error } = await supabase
+      .from("interview_configs")
+      .select("bill_id")
+      .in("bill_id", chunk)
+      .eq("status", "public");
 
-  if (error) {
-    console.error("Failed to fetch interview configs:", error);
-    return new Set();
+    if (error) {
+      console.error("Failed to fetch interview configs:", error);
+      return new Set();
+    }
+    for (const row of data) {
+      found.add(row.bill_id);
+    }
   }
 
-  return new Set(data.map((row) => row.bill_id));
+  return found;
 }
 
 // ============================================================
