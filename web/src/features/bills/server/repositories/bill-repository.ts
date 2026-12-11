@@ -12,6 +12,44 @@ import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/type
 
 /** Supabase が1リクエストで返す行数の上限（既定値）。 */
 const SUPABASE_MAX_ROWS = 1000;
+
+/**
+ * 一覧取得で対象にする難易度。
+ *
+ * 詳しい版（hard）のコンテンツが無い議案は、やさしい版（normal）で
+ * 表示する。仙台市議会の議案は normal のみ登録されているため、hard で
+ * 絞り込むと一覧からほぼ全件消えてしまう。hard がある議案は hard を
+ * 優先する（pickPreferredBillContent）。
+ */
+function difficultyLevelsWithFallback(
+  difficultyLevel: DifficultyLevelEnum
+): DifficultyLevelEnum[] {
+  return difficultyLevel === "hard" ? ["hard", "normal"] : [difficultyLevel];
+}
+
+/** 希望の難易度のコンテンツを1件だけ残す（無ければ先頭＝normal）。 */
+function pickPreferredBillContent<
+  T extends { difficulty_level: DifficultyLevelEnum },
+>(contents: T[] | null | undefined, difficultyLevel: DifficultyLevelEnum): T[] {
+  if (!contents || contents.length === 0) {
+    return [];
+  }
+  const preferred =
+    contents.find((c) => c.difficulty_level === difficultyLevel) ?? contents[0];
+  return [preferred];
+}
+
+/** 各行の bill_contents を希望の難易度の1件に絞る。 */
+function withPreferredBillContent<
+  Row extends {
+    bill_contents: Array<{ difficulty_level: DifficultyLevelEnum }>;
+  },
+>(rows: Row[], difficultyLevel: DifficultyLevelEnum): Row[] {
+  return rows.map((row) => ({
+    ...row,
+    bill_contents: pickPreferredBillContent(row.bill_contents, difficultyLevel),
+  }));
+}
 export async function findPublishedBillsWithContents(
   difficultyLevel: DifficultyLevelEnum
 ) {
@@ -34,14 +72,17 @@ export async function findPublishedBillsWithContents(
     `
     )
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .in(
+      "bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    )
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
   if (error) {
     throw new Error(`Failed to fetch bills: ${error.message}`);
   }
 
-  return data;
+  return withPreferredBillContent(data ?? [], difficultyLevel);
 }
 
 /**
@@ -60,12 +101,15 @@ export async function findPublishedBillsForSuggest(
       `
       id,
       name,
-      bill_contents!inner (title),
+      bill_contents!inner (title, difficulty_level),
       bills_tags (tags (id, label))
     `
     )
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .in(
+      "bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    )
     // 提出日は null と同日の重複があるので、id を第2キーにして順序を固定する。
     // 候補は上位数件で打ち切るため、並びが揺れると出る候補そのものが変わる。
     .order("submitted_date", { ascending: false, nullsFirst: false })
@@ -87,7 +131,7 @@ export async function findPublishedBillsForSuggest(
     );
   }
 
-  return rows;
+  return withPreferredBillContent(rows, difficultyLevel);
 }
 
 /**
@@ -295,7 +339,10 @@ export async function findPublishedBillsByDietSession(
     )
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .in(
+      "bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    )
     .order("status_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
@@ -303,7 +350,7 @@ export async function findPublishedBillsByDietSession(
     throw new Error(`Failed to fetch bills by diet session: ${error.message}`);
   }
 
-  return data;
+  return withPreferredBillContent(data ?? [], difficultyLevel);
 }
 
 /**
@@ -334,7 +381,10 @@ export async function findPreviousSessionBills(
     )
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .in(
+      "bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    )
     .order("status_order", { ascending: true })
     .order("submitted_date", { ascending: false, nullsFirst: false })
     .limit(limit);
@@ -344,7 +394,7 @@ export async function findPreviousSessionBills(
     return [];
   }
 
-  return data ?? [];
+  return withPreferredBillContent(data ?? [], difficultyLevel);
 }
 
 /**
@@ -355,15 +405,17 @@ export async function countPublishedBillsByDietSession(
   difficultyLevel: DifficultyLevelEnum
 ): Promise<number> {
   const supabase = createAdminClient();
-  const { count, error } = await supabase
+  // hard が無い議案は normal で数えるため、両方のコンテンツを持つ議案を
+  // 二重に数えないよう id を取得して重複を除く（1会期分なので件数は小さい）。
+  const { data, error } = await supabase
     .from("bills")
-    .select("*, bill_contents!inner(difficulty_level)", {
-      count: "exact",
-      head: true,
-    })
+    .select("id, bill_contents!inner(difficulty_level)")
     .eq("diet_session_id", dietSessionId)
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel);
+    .in(
+      "bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    );
 
   // 0件で返すとキャッシュに載って固定されるため、呼び出し側（キャッシュの外）で扱う
   if (error) {
@@ -372,7 +424,7 @@ export async function countPublishedBillsByDietSession(
     );
   }
 
-  return count ?? 0;
+  return new Set((data ?? []).map((row) => row.id)).size;
 }
 
 // ============================================================
@@ -445,7 +497,10 @@ export async function findPublishedBillsByTag(
     )
     .eq("tag_id", tagId)
     .eq("bills.publish_status", "published")
-    .eq("bills.bill_contents.difficulty_level", difficultyLevel);
+    .in(
+      "bills.bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    );
 
   if (dietSessionId) {
     query = query.eq("bills.diet_session_id", dietSessionId);
@@ -458,7 +513,16 @@ export async function findPublishedBillsByTag(
     return null;
   }
 
-  return data;
+  return (data ?? []).map((row) => ({
+    ...row,
+    bills: {
+      ...row.bills,
+      bill_contents: pickPreferredBillContent(
+        row.bills.bill_contents,
+        difficultyLevel
+      ),
+    },
+  }));
 }
 
 /**
@@ -493,7 +557,10 @@ export async function findFeaturedBillsWithContents(
     `
     )
     .eq("is_featured", true)
-    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .in(
+      "bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    )
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
   if (dietSessionId) {
@@ -507,7 +574,7 @@ export async function findFeaturedBillsWithContents(
     return [];
   }
 
-  return data ?? [];
+  return withPreferredBillContent(data ?? [], difficultyLevel);
 }
 
 /**
@@ -556,7 +623,10 @@ export async function findBillsWithPublicInterview(
     `
     )
     .eq("publish_status", "published")
-    .eq("bill_contents.difficulty_level", difficultyLevel)
+    .in(
+      "bill_contents.difficulty_level",
+      difficultyLevelsWithFallback(difficultyLevel)
+    )
     .eq("interview_configs.status", "public")
     .order("submitted_date", { ascending: false, nullsFirst: false });
 
@@ -577,7 +647,7 @@ export async function findBillsWithPublicInterview(
     );
   }
 
-  return rows;
+  return withPreferredBillContent(rows, difficultyLevel);
 }
 
 // ============================================================
