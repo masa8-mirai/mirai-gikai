@@ -62,7 +62,9 @@ const _getCachedBillById = unstable_cache(
       tags,
     };
   },
-  ["bill-by-id"],
+  // v2: 詳しい版が無い議案でやさしい版へフォールバックするようになったため、
+  // 空の詳しい版がキャッシュされたままにならないようキーを更新
+  ["bill-by-id-v2"],
   {
     revalidate: 600, // 10分（600秒）
     tags: [CACHE_TAGS.BILLS],
